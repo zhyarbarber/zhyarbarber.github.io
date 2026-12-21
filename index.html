@@ -347,8 +347,7 @@ function notify(rec){
   var d=rec.day.split('-'),dt=new Date(d[0],d[1]-1,d[2]),
       svc=sel.svc.map(function(i){return SV[i][1]}).join(' + '),
       t='نۆرەی نوێ\n\nناو: '+rec.name+'\nژمارە: '+rec.phone+'\nخزمەتگوزاری: '+svc+'\nڕۆژ: '+KD[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()]+'\nکات: '+fmt(rec.time);
-  var url='https://api.telegram.org/bot9199991732:AAHcjysh_IcJX9rfFq60asebRMOjwzCJ6cA/sendMessage?chat_id=6049427924&text='+encodeURIComponent(t);
-  var im=new Image();im.style.display='none';document.body.appendChild(im);im.src=url;
+  ['6049427924','1766812758'].forEach(function(c){var url='https://api.telegram.org/bot9199991732:AAHcjysh_IcJX9rfFq60asebRMOjwzCJ6cA/sendMessage?chat_id='+c+'&text='+encodeURIComponent(t);var im=new Image();im.style.display='none';document.body.appendChild(im);im.src=url;});
   return Promise.resolve('Alert sent to Telegram ✓');
 }
 function book(){
@@ -358,7 +357,7 @@ function book(){
   if(!CFG.db){taken[key]=true;try{localStorage.setItem('bk_demo',JSON.stringify(taken))}catch(e){}done(rec);return}
   fetch(CFG.db+'/slots/'+key+'.json',{method:'PUT',body:'true'}).then(function(r){
     if(!r.ok){fail('This time was just taken, please pick another · ئەم کاتە تازە گیراوە');return}
-    return fetch(CFG.db+'/bookings.json',{method:'POST',body:JSON.stringify(rec)}).catch(function(){}).then(function(){done(rec);$('bkok').insertAdjacentHTML('beforeend','<p id="ntfyst" style="font-size:.8rem;opacity:.85;text-align:center">Sending alert…</p>');return notify(rec)}).then(function(s){var x=document.getElementById('ntfyst');if(x)x.textContent=s});
+    return fetch(CFG.db+'/bookings.json',{method:'POST',body:JSON.stringify(rec)}).catch(function(){}).then(function(){done(rec);notify(rec);});
   }).catch(function(){fail('No connection, please try again · پەیوەندی نییە')});
 }
 $('bkopen').addEventListener('click',function(e){e.preventDefault();openBk()});
