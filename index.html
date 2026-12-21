@@ -351,26 +351,13 @@ function notify(rec){
 }
 function book(){
   var b=$('bkgo'),er=$('bkerr');b.disabled=true;b.textContent='...';er.textContent='';
-  var rec={name:$('bkn').value.trim().slice(0,40),phone:$('bkp').value.trim().slice(0,20),service:sel.svc.map(function(i){return SV[i][2]}).join(' + '),day:sel.day,time:sel.time,at:Date.now()},
-      key=sk(),dk2=rec.day+'_'+rec.phone.replace(/\D/g,'');
-  var ALREADY='You already have a booking on this day · ئەم ڕۆژە نۆرەت هەیە';
-  var TAKEN='This time was just taken, please pick another · ئەم کاتە تازە گیراوە';
+  var rec={name:$('bkn').value.trim().slice(0,40),phone:$('bkp').value.trim().slice(0,20),service:sel.svc.map(function(i){return SV[i][2]}).join(' + '),day:sel.day,time:sel.time,at:Date.now()},key=sk();
   function fail(m){er.textContent=m;b.disabled=false;b.textContent='Confirm booking · پشتڕاستکردنەوە';load().then(function(){if(taken[key])sel.time=null;rSlots();upd()})}
-  if(!CFG.db){
-    var dayb={};try{dayb=JSON.parse(localStorage.getItem('bk_day')||'{}')}catch(e){}
-    if(dayb[dk2]){fail(ALREADY);return}
-    if(taken[key]){fail(TAKEN);return}
-    taken[key]=true;dayb[dk2]=true;
-    try{localStorage.setItem('bk_demo',JSON.stringify(taken));localStorage.setItem('bk_day',JSON.stringify(dayb))}catch(e){}
-    done(rec);return;
-  }
-  fetch(CFG.db+'/daybook/'+dk2+'.json',{method:'PUT',body:'true'}).then(function(r){
-    if(!r.ok){fail(ALREADY);return Promise.reject('stop')}
-    return fetch(CFG.db+'/slots/'+key+'.json',{method:'PUT',body:'true'}).then(function(r2){
-      if(!r2.ok){fetch(CFG.db+'/daybook/'+dk2+'.json',{method:'DELETE'});fail(TAKEN);return Promise.reject('stop')}
-      return fetch(CFG.db+'/bookings.json',{method:'POST',body:JSON.stringify(rec)}).catch(function(){}).then(function(){notify(rec);done(rec)});
-    });
-  }).catch(function(e){if(e!=='stop')fail('No connection, please try again · پەیوەندی نییە')});
+  if(!CFG.db){taken[key]=true;try{localStorage.setItem('bk_demo',JSON.stringify(taken))}catch(e){}done(rec);return}
+  fetch(CFG.db+'/slots/'+key+'.json',{method:'PUT',body:'true'}).then(function(r){
+    if(!r.ok){fail('This time was just taken, please pick another · ئەم کاتە تازە گیراوە');return}
+    return fetch(CFG.db+'/bookings.json',{method:'POST',body:JSON.stringify(rec)}).catch(function(){}).then(function(){notify(rec);done(rec)});
+  }).catch(function(){fail('No connection, please try again · پەیوەندی نییە')});
 }
 $('bkopen').addEventListener('click',function(e){e.preventDefault();openBk()});
 $('bkx').onclick=closeBk;
