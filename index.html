@@ -167,10 +167,15 @@ h1{background:linear-gradient(90deg,#5ff5ea,#ffffff,#8be0ff,#5ff5ea);background-
 .ok a.go{display:block;text-decoration:none}
 
 .cd{margin:-16px 0 22px;font-size:.8rem;color:#bff7ff;background:rgba(255,255,255,.1);border:1px solid var(--glass-line);padding:6px 14px;border-radius:999px;text-align:center;animation:rise .6s .25s both}
+
+.sub-pole{width:170px;height:5px;margin:-12px auto 24px;border-radius:4px;background:repeating-linear-gradient(45deg,#fff 0 6px,#2563eb 6px 12px,#0b1060 12px 18px);background-size:25.5px 5px;animation:pole 1.1s linear infinite;box-shadow:0 0 10px rgba(95,245,234,.35)}
+#scfx{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.snip{display:block;margin:-14px auto 20px;color:#bff7ff;filter:drop-shadow(0 0 6px rgba(95,245,234,.6))}
 </style>
 </head>
 <body>
 <div class="pole"></div><div class="beam"></div><canvas id="fx"></canvas>
+<canvas id="scfx"></canvas>
 <div class="orb o1"></div><div class="orb o2"></div>
 <div class="toast" id="toast">Link copied</div>
 <main class="wrap">
@@ -261,19 +266,17 @@ document.getElementById('share').addEventListener('click',function(){
   else if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(function(){say('Link copied')}).catch(function(){say(location.href)})}
   else{say(location.href)}
 });
-if(rm)return;
 var c=document.getElementById('fx'),x=c.getContext('2d'),W,H,P=[],M=[],B=[],nm=0,k;
 function rs(){W=c.width=innerWidth;H=c.height=innerHeight}
 rs();addEventListener('resize',rs);
 for(var j=0;j<34;j++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.8,v:Math.random()*.45+.15,a:Math.random()*.5+.2,w:Math.random()*6});
-var R=[],S=[],mode=0;
-function scis(sx,sy,s,rot,o,al){x.save();x.translate(sx,sy);x.rotate(rot);x.globalAlpha=al;x.strokeStyle='#bff7ff';x.lineWidth=2.2;x.lineCap='round';for(var d=-1;d<=1;d+=2){x.save();x.rotate(d*o);x.beginPath();x.moveTo(-s*.15,0);x.lineTo(s*.85,0);x.stroke();x.beginPath();x.arc(-s*.4,d*s*.16,s*.17,0,7);x.stroke();x.restore()}x.restore()}
+var R=[],S=[],F=[],mode=0;
+function scis(sx,sy,s,rot,o,al){x.save();x.translate(sx,sy);x.rotate(rot);x.globalAlpha=al;x.strokeStyle='#ffffff';x.lineWidth=3.2;x.lineCap='round';for(var d=-1;d<=1;d+=2){x.save();x.rotate(d*o);x.beginPath();x.moveTo(-s*.15,0);x.lineTo(s*.85,0);x.stroke();x.beginPath();x.arc(-s*.4,d*s*.16,s*.17,0,7);x.stroke();x.restore()}x.restore()}
 function star(sx,sy,s,rot){x.save();x.translate(sx,sy);x.rotate(rot);x.beginPath();for(var i=0;i<8;i++){var rr=i%2?s*.35:s,a=i*Math.PI/4;x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath();x.fill();x.restore()}
 document.addEventListener('pointerdown',function(e){var px=e.clientX,py=e.clientY,n,an,v;mode=(mode+1)%3;R.push({x:px,y:py,r:4,l:1});
 if(mode===0){for(n=0;n<24;n++){an=Math.random()*6.28;v=Math.random()*4+1.5;B.push({x:px,y:py,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1.5,l:1,h:Math.random()*60+170})}}
 else if(mode===1){R.push({x:px,y:py,r:0,l:1.3});R.push({x:px,y:py,r:-8,l:1.6})}
 else{for(n=0;n<12;n++){an=Math.random()*6.28;v=Math.random()*4+1.5;B.push({x:px,y:py,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1.5,l:1,h:Math.random()*60+170})}}
-for(n=0;n<6;n++){an=n/6*6.28+Math.random()*.5;v=Math.random()*3+3;S.push({x:px,y:py,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1,l:1.4,rot:Math.random()*6,vr:(Math.random()-.5)*.35,s:Math.random()*6+16,t:Math.random()*6})}
 });
 document.querySelector('.ring').addEventListener('click',function(){var r=this.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;for(var n=0;n<44;n++){var an=Math.random()*6.28,v=Math.random()*5+2;B.push({x:cx,y:cy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-2,l:1,h:Math.random()*60+170})}});
 (function f(tm){x.clearRect(0,0,W,H);
@@ -282,7 +285,7 @@ if(tm>nm){nm=tm+2500+Math.random()*3000;M.push({x:Math.random()*W+120,y:-10,l:1}
 for(k=M.length-1;k>=0;k--){var m=M[k];m.x-=9;m.y+=5;m.l-=.012;x.strokeStyle='rgba(200,245,255,'+Math.max(m.l,0)+')';x.lineWidth=2;x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x+60,m.y-33);x.stroke();if(m.l<=0)M.splice(k,1)}
 for(k=B.length-1;k>=0;k--){var q=B[k];q.x+=q.vx;q.y+=q.vy;q.vy+=.15;q.l-=.02;x.fillStyle='hsla('+q.h+',100%,70%,'+Math.max(q.l,0)+')';x.beginPath();x.arc(q.x,q.y,2.6,0,7);x.fill();if(q.l<=0)B.splice(k,1)}
 for(k=R.length-1;k>=0;k--){var rg=R[k];rg.r+=3.4;rg.l-=.03;if(rg.r>0){x.strokeStyle='rgba(95,245,234,'+Math.max(Math.min(rg.l,1),0)+')';x.lineWidth=2.5;x.beginPath();x.arc(rg.x,rg.y,rg.r,0,7);x.stroke()}if(rg.l<=0)R.splice(k,1)}
-for(k=S.length-1;k>=0;k--){var st=S[k];st.x+=st.vx;st.y+=st.vy;st.vx*=.97;st.vy=st.vy*.97+.05;st.l-=.02;st.rot+=st.vr;scis(st.x,st.y,st.s,st.rot,.12+.32*(.5+.5*Math.sin(tm/70+st.t)),Math.max(Math.min(st.l,1),0));if(st.l<=0)S.splice(k,1)}
+for(k=S.length-1;k>=0;k--){var st=S[k];st.x+=st.vx;st.y+=st.vy;st.vx*=.98;st.vy+=.18;st.l-=.011;st.rot+=st.vr;scis(st.x,st.y,st.s,st.rot,.12+.32*(.5+.5*Math.sin(tm/70+st.t)),Math.max(Math.min(st.l,1),0));if(st.l<=0)S.splice(k,1)}
 requestAnimationFrame(f)})(0);
 })();
 </script>
@@ -321,6 +324,12 @@ function load(){
   if(!CFG.db){taken=lsGet();return Promise.resolve()}
   return fetch(CFG.db+'/slots.json').then(function(r){return r.json()}).then(function(j){taken=j||{}}).catch(function(){});
 }
+var ICON=[
+'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg>',
+'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="6" rx="2"/><path d="M6 9V6M18 9V6M9 12h6"/></svg>',
+'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="3" width="8" height="8" rx="2"/><path d="M9 11v3M12 11v4M15 11v3M6 14h12v7H6z"/></svg>',
+'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></svg>'
+];
 function rSvc(){$('bks').innerHTML=SV.map(function(s,i){return '<button class="pill'+(sel.svc.indexOf(i)>-1?' sel':'')+'" data-s="'+i+'"><b>'+s[1]+'</b><small>'+s[2]+'</small></button>'}).join('')}
 function rDays(){$('bkd').innerHTML=days().map(function(d){var k=dk(d),c=CFG.closed.indexOf(d.getDay())>-1;return '<button class="pill'+(sel.day===k?' sel':'')+'" data-k="'+k+'"'+(c?' disabled':'')+'><b>'+KD[d.getDay()]+'</b><small>'+EN[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()]+'</small></button>'}).join('')}
 function rSlots(){
@@ -423,6 +432,44 @@ function tick(){
   el.innerHTML='نۆرەی تۆ لە <span dir="ltr">'+f(Math.floor((Math.min.apply(null,arr)-now)/1000))+'</span>';
 }
 tick();setInterval(tick,1000);
+})();
+</script>
+<script>
+(function(){
+var c=document.getElementById('scfx');if(!c)return;
+var x=c.getContext('2d'),W,H,L=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}
+rs();addEventListener('resize',rs);
+function pair(px,py,s,a,open){
+  x.save();x.translate(px,py);x.rotate(a);
+  x.strokeStyle='#ffffff';x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';
+  for(var d=-1;d<=1;d+=2){
+    x.save();x.rotate(d*open);
+    x.beginPath();x.moveTo(-s*.2,0);x.lineTo(s*.9,0);x.stroke();
+    x.beginPath();x.arc(-s*.45,d*s*.22,s*.22,0,Math.PI*2);x.stroke();
+    x.restore();
+  }
+  x.restore();
+}
+document.addEventListener('pointerdown',function(e){
+  for(var i=0;i<6;i++){
+    var an=Math.random()*Math.PI*2,v=1.5+Math.random()*3;
+    L.push({x:e.clientX,y:e.clientY,vx:Math.cos(an)*v,vy:Math.sin(an)*v-4,a:Math.random()*6,va:(Math.random()-.5)*.25,s:16+Math.random()*8,l:1,t:Math.random()*6});
+  }
+});
+function f(t){
+  x.clearRect(0,0,W,H);
+  for(var i=L.length-1;i>=0;i--){
+    var p=L[i];
+    p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.vy+=.22;p.a+=p.va;p.l-=.009;
+    x.globalAlpha=Math.max(Math.min(p.l,1),0);
+    pair(p.x,p.y,p.s,p.a,.25+.2*Math.sin(t/90+p.t));
+    if(p.l<=0||p.y>H+60)L.splice(i,1);
+  }
+  x.globalAlpha=1;
+  requestAnimationFrame(f);
+}
+requestAnimationFrame(f);
 })();
 </script>
 </body>
