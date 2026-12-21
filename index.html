@@ -347,7 +347,7 @@ function notify(rec){
   var d=rec.day.split('-'),dt=new Date(d[0],d[1]-1,d[2]),
       svc=sel.svc.map(function(i){return SV[i][1]}).join(' + '),
       t='نۆرەی نوێ\n\nناو: '+rec.name+'\nژمارە: '+rec.phone+'\nخزمەتگوزاری: '+svc+'\nڕۆژ: '+KD[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()]+'\nکات: '+fmt(rec.time);
-  var url='https://api.telegram.org/bot9199991732:AAFsAbHQc4YKGJWMaCDidMUEev1RL2ZakTc/sendMessage?chat_id=6049427924&text='+encodeURIComponent(t);
+  var url='https://api.telegram.org/bot9199991732:AAHcjysh_IcJX9rfFq60asebRMOjwzCJ6cA/sendMessage?chat_id=6049427924&text='+encodeURIComponent(t);
   var im=new Image();im.src=url;
   return Promise.resolve('Alert sent to Telegram ✓');
 }
