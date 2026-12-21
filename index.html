@@ -366,7 +366,7 @@ function startCd(rec){
     if(left<=0){box.textContent='Your appointment time has started · کاتی نۆرەکەت گەیشتووە';clearInterval(iv);return}
     var s=Math.floor(left/1000),dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60),ss=s%60,parts=[];
     if(dd)parts.push(dd+'d');parts.push(hh+'h');parts.push(mm+'m');parts.push(ss+'s');
-    box.innerHTML='نۆرەی تۆ لە<br><b style="font-size:1.3rem;color:#5ff5ea">'+parts.join(' ')+'</b>';
+    box.innerHTML='نۆرەی تۆ لە<br><b dir="ltr" style="font-size:1.3rem;color:#5ff5ea">'+parts.join(' ')+'</b>';
   }
   var arr=myBk().filter(function(x){return x>Date.now()});arr.push(target);setMy(arr);
   tick();iv=setInterval(tick,1000);
@@ -403,9 +403,9 @@ function f(m){var h=Math.floor(m/60),mm=m%60;return h+'h '+(mm<10?'0':'')+mm+'m'
 function tick(){
   var n=new Date(),now=n.getHours()*60+n.getMinutes(),open=12*60,close=22*60;
   if(n.getDay()===5){el.textContent='داخراوە · هەینی';return}
-  if(now<open){el.textContent='دەکرێتەوە لە '+f(open-now)+' · 12:00 PM'}
-  else if(now<close){el.textContent='ئیستا کراوەتەوە · دادخرێت لە '+f(close-now)}
-  else{el.textContent='داخراوە · سبەی دەکرێتەوە لە 12:00 PM'}
+  if(now<open){el.innerHTML='دەکرێتەوە لە <span dir="ltr">'+f(open-now)+'</span> · 12:00 PM'}
+  else if(now<close){el.innerHTML='ئیستا کراوەتەوە · دادخرێت لە <span dir="ltr">'+f(close-now)+'</span>'}
+  else{el.innerHTML='داخراوە · سبەی دەکرێتەوە لە 12:00 PM'}
 }
 tick();setInterval(tick,60000);
 })();
@@ -420,7 +420,7 @@ function tick(){
   try{localStorage.setItem('bk_my',JSON.stringify(arr))}catch(e){}
   if(!arr.length){el.hidden=true;return}
   el.hidden=false;
-  el.textContent='📅 نۆرەی تۆ لە '+f(Math.floor((Math.min.apply(null,arr)-now)/1000));
+  el.innerHTML='📅 نۆرەی تۆ لە <span dir="ltr">'+f(Math.floor((Math.min.apply(null,arr)-now)/1000))+'</span>';
 }
 tick();setInterval(tick,1000);
 })();
