@@ -304,7 +304,7 @@ lb.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;
 /* ===== BOOKING SETTINGS ===== */
 var CFG={db:'https://zhyarbarber-3478d-default-rtdb.firebaseio.com',owner:'9647708649293',open:12,close:22,step:30,closed:[5],days:7};
 /* db = your Firebase Realtime Database address (see setup). Empty = demo mode. closed: 5 = Friday. */
-var SV=[['hair','کورتکردنەوەی پرچ','Hair trim'],['beard','ڕێکخستنی ڕیش','Beard trim'],['brush','شانەکردنی پرچ','Hair brushing']];
+var SV=[['hair','قژ چاککردن','Hair trim'],['beard','ڕێکخستنی ڕیش','Beard trim'],['brush','قژ داهێنان','Hair brushing'],['hydra','HydraFacial','HydraFacial']];
 var KD=['یەکشەممە','دووشەممە','سێشەممە','چوارشەممە','پێنجشەممە','هەینی','شەممە'],EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var $=function(i){return document.getElementById(i)},sel,taken={},timer;
 var pad=function(n){return String(n).padStart(2,'0')},dk=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
