@@ -343,15 +343,34 @@ function done(rec){
   $('bkmain').hidden=true;var ok=$('bkok');ok.hidden=false;
   ok.innerHTML='<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><h2>نۆرەکەت پاشەکەوت کرا<small>Your booking is saved</small></h2><div class="sum"><b>'+esc(rec.name)+'</b><br>'+esc(rec.service)+'<br>'+lab+' · '+fmt(rec.time)+'</div><p>Tap below to send it to Zhyar on WhatsApp so he sees it right away.</p><a class="go" target="_blank" rel="noopener" href="https://wa.me/'+CFG.owner+'?text='+encodeURIComponent(msg)+'">Send on WhatsApp</a>';
 }
+function notify(rec){
+  var d=rec.day.split('-'),dt=new Date(d[0],d[1]-1,d[2]),
+      svc=sel.svc.map(function(i){return SV[i][1]}).join(' + '),
+      t='نۆرەی نوێ\n\nناو: '+rec.name+'\nژمارە: '+rec.phone+'\nخزمەتگوزاری: '+svc+'\nڕۆژ: '+KD[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()]+'\nکات: '+fmt(rec.time);
+  try{fetch('https://ntfy.sh/zhyarbarber-bookings-8417',{method:'POST',headers:{'Tags':'scissors','Priority':'high'},body:t}).catch(function(){})}catch(e){}
+}
 function book(){
   var b=$('bkgo'),er=$('bkerr');b.disabled=true;b.textContent='...';er.textContent='';
-  var rec={name:$('bkn').value.trim().slice(0,40),phone:$('bkp').value.trim().slice(0,20),service:sel.svc.map(function(i){return SV[i][2]}).join(' + '),day:sel.day,time:sel.time,at:Date.now()},key=sk();
-  function fail(m){er.textContent=m;b.textContent='Confirm booking · پشتڕاستکردنەوە';load().then(function(){if(taken[key])sel.time=null;rSlots();upd()})}
-  if(!CFG.db){taken[key]=true;try{localStorage.setItem('bk_demo',JSON.stringify(taken))}catch(e){}done(rec);return}
-  fetch(CFG.db+'/slots/'+key+'.json',{method:'PUT',body:'true'}).then(function(r){
-    if(!r.ok){fail('This time was just taken, please pick another · ئەم کاتە تازە گیراوە');return}
-    return fetch(CFG.db+'/bookings.json',{method:'POST',body:JSON.stringify(rec)}).catch(function(){}).then(function(){done(rec)});
-  }).catch(function(){fail('No connection, please try again · پەیوەندی نییە')});
+  var rec={name:$('bkn').value.trim().slice(0,40),phone:$('bkp').value.trim().slice(0,20),service:sel.svc.map(function(i){return SV[i][2]}).join(' + '),day:sel.day,time:sel.time,at:Date.now()},
+      key=sk(),dk2=rec.day+'_'+rec.phone.replace(/\D/g,'');
+  var ALREADY='You already have a booking on this day · ئەم ڕۆژە نۆرەت هەیە';
+  var TAKEN='This time was just taken, please pick another · ئەم کاتە تازە گیراوە';
+  function fail(m){er.textContent=m;b.disabled=false;b.textContent='Confirm booking · پشتڕاستکردنەوە';load().then(function(){if(taken[key])sel.time=null;rSlots();upd()})}
+  if(!CFG.db){
+    var dayb={};try{dayb=JSON.parse(localStorage.getItem('bk_day')||'{}')}catch(e){}
+    if(dayb[dk2]){fail(ALREADY);return}
+    if(taken[key]){fail(TAKEN);return}
+    taken[key]=true;dayb[dk2]=true;
+    try{localStorage.setItem('bk_demo',JSON.stringify(taken));localStorage.setItem('bk_day',JSON.stringify(dayb))}catch(e){}
+    done(rec);return;
+  }
+  fetch(CFG.db+'/daybook/'+dk2+'.json',{method:'PUT',body:'true'}).then(function(r){
+    if(!r.ok){fail(ALREADY);return Promise.reject('stop')}
+    return fetch(CFG.db+'/slots/'+key+'.json',{method:'PUT',body:'true'}).then(function(r2){
+      if(!r2.ok){fetch(CFG.db+'/daybook/'+dk2+'.json',{method:'DELETE'});fail(TAKEN);return Promise.reject('stop')}
+      return fetch(CFG.db+'/bookings.json',{method:'POST',body:JSON.stringify(rec)}).catch(function(){}).then(function(){notify(rec);done(rec)});
+    });
+  }).catch(function(e){if(e!=='stop')fail('No connection, please try again · پەیوەندی نییە')});
 }
 $('bkopen').addEventListener('click',function(e){e.preventDefault();openBk()});
 $('bkx').onclick=closeBk;
