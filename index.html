@@ -347,9 +347,9 @@ function notify(rec){
   var d=rec.day.split('-'),dt=new Date(d[0],d[1]-1,d[2]),
       svc=sel.svc.map(function(i){return SV[i][1]}).join(' + '),
       t='نۆرەی نوێ\n\nناو: '+rec.name+'\nژمارە: '+rec.phone+'\nخزمەتگوزاری: '+svc+'\nڕۆژ: '+KD[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()]+'\nکات: '+fmt(rec.time);
-  return fetch('https://ntfy.sh/zhyarbarber-bookings-8417?priority=high&tags=scissors',{method:'POST',body:t})
-    .then(function(r){return r.text().then(function(x){return (r.ok?'Alert sent ✓ ':'Alert failed ('+r.status+') ')+x.slice(0,160)})})
-    .catch(function(e){return 'Alert failed: '+e});
+  var ok=false;
+  try{ok=navigator.sendBeacon('https://ntfy.sh/zhyarbarber-bookings-8417?priority=high&tags=scissors',new Blob([t],{type:'text/plain;charset=utf-8'}))}catch(e){}
+  return Promise.resolve(ok?'Alert sent to ntfy ✓':'Alert could not be sent');
 }
 function book(){
   var b=$('bkgo'),er=$('bkerr');b.disabled=true;b.textContent='...';er.textContent='';
