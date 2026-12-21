@@ -341,7 +341,7 @@ function done(rec){
   var d=rec.day.split('-'),dt=new Date(d[0],d[1]-1,d[2]),lab=EN[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()];
   var msg='Hello Zhyar, I booked an appointment:\nName: '+rec.name+'\nPhone: '+rec.phone+'\nService: '+rec.service+'\nDay: '+lab+'\nTime: '+fmt(rec.time);
   $('bkmain').hidden=true;var ok=$('bkok');ok.hidden=false;
-  ok.innerHTML='<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><h2>نۆرەکەت پاشەکەوت کرا<small>Your booking is saved</small></h2><div class="sum"><b>'+esc(rec.name)+'</b><br>'+esc(rec.service)+'<br>'+lab+' · '+fmt(rec.time)+'</div><p>Tap below to send it to Zhyar on WhatsApp so he sees it right away.</p><a class="go" target="_blank" rel="noopener" href="https://wa.me/'+CFG.owner+'?text='+encodeURIComponent(msg)+'">Send on WhatsApp</a>';
+  ok.innerHTML='<div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><h2>نۆرەکەت پاشەکەوت کرا<small>Your booking is saved</small></h2><div class="sum"><b>'+esc(rec.name)+'</b><br>'+esc(rec.service)+'<br>'+lab+' · '+fmt(rec.time)+'</div>';
 }
 function notify(rec){
   var d=rec.day.split('-'),dt=new Date(d[0],d[1]-1,d[2]),
