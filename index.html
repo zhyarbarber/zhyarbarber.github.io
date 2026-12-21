@@ -348,7 +348,7 @@ function notify(rec){
       svc=sel.svc.map(function(i){return SV[i][1]}).join(' + '),
       t='نۆرەی نوێ\n\nناو: '+rec.name+'\nژمارە: '+rec.phone+'\nخزمەتگوزاری: '+svc+'\nڕۆژ: '+KD[dt.getDay()]+' '+dt.getDate()+' '+MO[dt.getMonth()]+'\nکات: '+fmt(rec.time);
   return fetch('https://ntfy.sh/zhyarbarber-bookings-8417?priority=high&tags=scissors',{method:'POST',body:t})
-    .then(function(r){return r.ok?'Alert sent ✓':'Alert failed (code '+r.status+')'})
+    .then(function(r){return r.text().then(function(x){return (r.ok?'Alert sent ✓ ':'Alert failed ('+r.status+') ')+x.slice(0,160)})})
     .catch(function(e){return 'Alert failed: '+e});
 }
 function book(){
