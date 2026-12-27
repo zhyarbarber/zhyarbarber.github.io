@@ -64,7 +64,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle
 }
 .pc .nm .kt{display:block;font-size:3.2vh;font-weight:800;color:#fff}
 .pc .nm b{font-size:2.3vh;opacity:.75;font-weight:600}
-.slide{background-size:cover;background-position:center 30%;background-repeat:no-repeat;background-color:#050a3a}
 </style></head>
 <body>
 <div id="nb"></div>
@@ -121,7 +120,7 @@ var sl=document.getElementById('sl'),slides=[],dots=[],cur=0;
 if(CONFIG.showPhotos){
   PH.forEach(function(src,i){
     var d=document.createElement('div');d.className='slide';
-    d.style.backgroundImage='url('+src+')';d.innerHTML='<div class="cap">'+CAPS[i]+'</div>';
+    d.innerHTML='<img alt="" src="'+src+'"><div class="cap">'+CAPS[i]+'</div>';
     sl.appendChild(d);slides.push(d);dots.push(document.createElement('i'));
   });
   var dw=document.createElement('div');dw.className='dots';
